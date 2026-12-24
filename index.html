@@ -18,7 +18,7 @@
   #scene { z-index:0; cursor:crosshair; }
   #fx { z-index:2; pointer-events:none; }
   .glass { background:var(--glass); border:1px solid var(--line); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); box-shadow:0 18px 50px rgba(0,0,0,.4); }
-  .banner { position:fixed; z-index:1; top:46px; left:50%; transform:translateX(-50%); width:min(460px, calc(100% - 32px)); text-align:center; border-radius:24px; padding:8px 16px 12px; pointer-events:none; }
+  .banner { position:fixed; z-index:1; top:76px; left:50%; transform:translateX(-50%); width:min(460px, calc(100% - 32px)); text-align:center; border-radius:24px; padding:8px 16px 12px; pointer-events:none; }
   h1 { margin:0; line-height:1; }
   h1 .a { display:block; font-family:"Great Vibes",cursive; font-weight:400; font-size:clamp(2rem,7vw,2.7rem); }
   h1 .z { display:block; font-family:"Playfair Display",Georgia,serif; font-weight:800; font-size:clamp(1.3rem,5.5vw,2rem); letter-spacing:.16em; text-transform:uppercase; background:linear-gradient(100deg,#a9784f,#f0d2a8 45%,#c99a6b); -webkit-background-clip:text; background-clip:text; color:transparent; }
@@ -82,7 +82,7 @@
   .wreath { position:absolute; left:-4px; top:-18px; width:58px; transform:rotate(-12deg); }
   @media (max-width:520px) { .wreath { width:40px; top:-20px; } }
   button:focus-visible, input:focus-visible, textarea:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
-  @media (max-height:640px) { .banner { top:38px; padding:2px 10px 6px; } h1 .a { font-size:1.7rem; } h1 .z { font-size:1.1rem; } .sub { display:none; } .timer { margin-top:3px; } .timer b { font-size:1rem; } .timer span { font-size:.48rem; } #hint { display:none; } .b { padding:4px 2px; gap:1px; } }
+  @media (max-height:640px) { .banner { top:56px; padding:2px 10px 6px; } h1 .a { font-size:1.7rem; } h1 .z { font-size:1.1rem; } .sub { display:none; } .timer { margin-top:3px; } .timer b { font-size:1rem; } .timer span { font-size:.48rem; } #hint { display:none; } .b { padding:4px 2px; gap:1px; } }
     .row-btns.small2 .b { flex-direction:column; gap:3px; }
   #settings .row > div { flex:0 0 50%; max-width:50%; text-align:left !important; }
 </style>
@@ -130,7 +130,10 @@
     Drag a ball: move, stack or fling it<br>
     Stack three balls: make a snowman<br>
     Empty space: pull back and release to throw<br>
-    Tap a gift: open it
+    Tap a gift: open it<br>
+    Tap the cracker: pop it<br>
+    Tap the church: ring the bell<br>
+    Tap a shooting star: make a wish
   </div>
 </details>
 
@@ -185,6 +188,7 @@
 </dialog>
 
 <script>
+  
 const $ = id => document.getElementById(id);
 const scene = $('scene'), bg = scene.getContext('2d'), fx = $('fx').getContext('2d');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -317,6 +321,7 @@ function makeSkyline(w, h, color, litChance, landmark) {
     g.fillStyle = '#35c46f'; g.fillRect(x - 5, h - 87 * u, 10, 6 * u);
     g.fillStyle = '#f4e3b0'; g.fillRect(x - 1, h - 99 * u, 2, 12 * u);
   }
+  c.candles = Array.from({ length: Math.round(w / 90) }, () => [rand(8, w - 8), h - rand(12, h * .17), rand(0, 7)]);
   return c;
 }
 function taxi(g, c) {
@@ -405,7 +410,7 @@ function resize() {
   const oldGY = GY;
     GY = H - 90;
   S = Math.max(.55, Math.min(1.15, Math.min(W / 800, GY / 520)));
-  const h = Math.max(120, Math.min(GY - 225, W * (W < 600 ? .68 : .4), 540));
+  const h = Math.max(120, Math.min(GY - 255, W * (W < 600 ? .68 : .4), 540));
   if (!tree || Math.abs(tree.h - h) > 4) tree = makeTree(h);
   stars = Array.from({ length: Math.round(W * H / 9000) }, () => [rand(0, W), rand(0, GY * .7), rand(.5, 1.5), rand(0, 7)]);
   const sh = Math.max(160, Math.round(GY * .66));
@@ -426,7 +431,10 @@ function drawScene(t) {
     for (const [img, speed, par, y] of [[far, .003, .5, GY - 46 - far.height], [near, .008, 1, GY - 22 - near.height]]) {
     const x = -20 - shift * par - (calm ? 0 : (t * speed) % img.width);
     bg.drawImage(img, x, y); bg.drawImage(img, x + img.width, y);
+    if (img === near) for (const [cx, cy, p] of img.candles) for (const o of [0, img.width]) candle(bg, x + o + cx, y + cy, t, p, S);
   }
+  drawStar(bg);
+  church(bg, t);
   // street and taxis
   bg.fillStyle = '#1a1d30'; bg.fillRect(0, GY - 24, W, 30);
   bg.fillStyle = 'rgba(255,255,255,.3)'; for (let x = 0; x < W; x += 46) bg.fillRect(x, GY - 10, 20, 2);
@@ -444,6 +452,7 @@ function drawScene(t) {
   giftBox(bg, tx - tree.w * .3, GY + 20, 34 * S, '#b3132b'); giftBox(bg, tx - tree.w * .08, GY + 24, 24 * S, '#2456c9'); giftBox(bg, tx + tree.w * .27, GY + 21, 30 * S, '#14804a');
   rink(bg, tx, t);
   drawPeople(bg, t);
+  drawCracker(bg);
 
   const spans = Math.max(2, Math.round(W / 280)), span = W / spans;
   for (let s = 0; s < spans; s++) {
@@ -577,12 +586,81 @@ function confetti(x, y) { for (const c of LIGHTS) spray(x, y, 16, 0, -3, 5, c); 
 function callSanta() {
   if (santa) return;
   const dir = Math.random() < .5 ? 1 : -1, s = Math.max(.62, S);
-  santa = { x: dir > 0 ? -230 * s : W + 230 * s, y: Math.max(285, GY * .42), dir, s, drop: 40 };
+  santa = { x: dir > 0 ? -230 * s : W + 230 * s, y: Math.max(315, GY * .42), dir, s, drop: 40 };
   toast('🎅 Ho ho ho! Santa is over Manhattan'); bells([1318, 1568, 2093], .09);
 }
 function dropGift(x, y) { if (gifts.length < 8) gifts.push({ x: Math.max(20, Math.min(W - 20, x)), y, floor: GY + rand(8, 22), color: pick(['#d7263d', '#3a86ff', '#8338ec', '#2a9a4d']), p: rand(0, 7) }); }
 function openGift(f) { gifts = gifts.filter(o => o !== f); $('score').textContent = ++score; confetti(f.x, f.y - 14); toast('🎁 ' + pick(WISHES)); bells([784, 988, 1175, 1568], .08); }
 const giftAt = (x, y, pad = 10) => gifts.find(f => Math.abs(f.x - x) < 16 + pad && y > f.y - 28 - pad && y < f.y + pad);
+
+/* ================= church, cracker, shooting star, fireworks ================= */
+let ringing = 0, popped = 0, shooting = null, nextStar = 4000, rockets = [], nextRocket = 500;
+const isXmas = () => { const d = new Date(); return (d.getMonth() === 11 && d.getDate() === 25) || /[?&#]xmas/.test(location.href); };
+function candle(g, x, y, t, p, s) {
+  const f = Math.sin(t / 110 + p * 5) * .8;
+  g.fillStyle = '#f4efe0'; g.fillRect(x - 1.5 * s, y, 3 * s, 8 * s);
+  g.globalAlpha = .22; dot(g, x, y - 3 * s, (8 + f) * s, '#ffb347'); g.globalAlpha = 1;
+  oval(g, x + f * .5, y - 3 * s, 1.8 * s, (3.4 + f * .6) * s, '#ffd166');
+}
+const churchPos = () => ({ x: W * (W < 600 ? .34 : .39), y: GY - 20 });
+function church(g, t) {
+  const { x, y } = churchPos();
+  g.save(); g.translate(x, y); g.scale(S, S);
+  g.fillStyle = '#4a3550'; g.fillRect(-52, -62, 76, 62);
+  g.fillStyle = '#5b4263'; g.fillRect(20, -112, 34, 112);
+  const roofShape = pts => { g.fillStyle = '#f2f4ff'; g.beginPath(); pts.forEach(([a, b], i) => i ? g.lineTo(a, b) : g.moveTo(a, b)); g.fill(); };
+  roofShape([[-58, -60], [-14, -98], [22, -60]]); roofShape([[15, -110], [37, -158], [59, -110]]);
+  line(g, [[37, -156], [37, -176]], '#ffd166', 3); line(g, [[31, -169], [43, -169]], '#ffd166', 3);
+  g.fillStyle = '#1b1430'; g.beginPath(); g.roundRect(28, -104, 18, 26, [9, 9, 0, 0]); g.fill();
+  const swing = ringing > 0 ? Math.sin(t / 90) * .6 * Math.min(1, ringing / 40) : 0;
+  g.save(); g.translate(37, -99); g.rotate(swing); g.fillStyle = '#ffd166'; g.beginPath(); g.moveTo(-7, 15); g.quadraticCurveTo(-5, 0, 0, 0); g.quadraticCurveTo(5, 0, 7, 15); g.fill(); dot(g, 0, 17, 2, '#ffd166'); g.restore();
+  g.fillStyle = '#ffd98a';
+  for (const wx of [-42, -20, 2]) { g.beginPath(); g.roundRect(wx, -44, 13, 26, [7, 7, 0, 0]); g.fill(); candle(g, wx + 6.5, -28, t, wx, 1); }
+  dot(g, -14, -72, 8, '#ff7b8b'); line(g, [[-22, -72], [-6, -72]], '#4a3550', 1.5); line(g, [[-14, -80], [-14, -64]], '#4a3550', 1.5);
+  g.fillStyle = '#7a3b2a'; g.beginPath(); g.roundRect(29, -30, 16, 30, [8, 8, 0, 0]); g.fill();
+  g.restore();
+}
+const onChurch = (x, y) => { const c = churchPos(); return x > c.x - 55 * S && x < c.x + 58 * S && y > c.y - 175 * S && y < c.y; };
+function ringChurch() { ringing = 180; bells([523, 659, 523, 659, 784], .35); toast('🔔 Ding dong! Merry Christmas'); }
+const crackerPos = () => ({ x: W * (W < 600 ? .27 : .46), y: GY + 40 });
+const onCracker = (x, y) => { const c = crackerPos(); return popped <= 0 && Math.abs(x - c.x) < 46 && Math.abs(y - c.y) < 24; };
+function drawCracker(g) {
+  const { x, y } = crackerPos(), gap = popped > 0 ? Math.min(30, (240 - popped) * 4) : 0;
+  if (popped > 0 && popped < 120) return;          // a fresh one comes back after a moment
+  for (const d of [-1, 1]) {
+    g.save(); g.translate(x + d * gap, y); g.rotate(-.12 + d * gap * .008); g.scale(d, 1);
+    g.fillStyle = '#c3152f'; g.fillRect(0, -9, 23, 18);
+    g.fillStyle = '#ffd166'; g.fillRect(8, -9, 5, 18);
+    g.fillStyle = '#c3152f'; g.beginPath(); g.moveTo(22, -4); g.lineTo(39, -11); g.lineTo(35, 0); g.lineTo(39, 11); g.lineTo(22, 4); g.fill();
+    g.restore();
+  }
+}
+function popCracker() {
+  const { x, y } = crackerPos(); popped = 240;
+  confetti(x, y - 6); bells([1568, 2093], .05); toast('🎉 Pop! 👑 ' + pick(WISHES));
+}
+function drawStar(g) {
+  if (!shooting) return;
+  const { x, y, dir } = shooting;
+  const tail = g.createLinearGradient(x, y, x - dir * 90, y - 32); tail.addColorStop(0, '#fff'); tail.addColorStop(1, 'rgba(255,255,255,0)');
+  line(g, [[x, y], [x - dir * 90, y - 32]], tail, 3); star(g, x, y, 7);
+}
+const onStar = (x, y) => shooting && Math.hypot(shooting.x - shooting.dir * 25 - x, shooting.y - 9 - y) < 48;
+function wish() { confetti(shooting.x, shooting.y); shooting = null; toast('🌠 Make a wish!'); bells([1319, 1760, 2637], .1); }
+function updateExtras(k) {
+  ringing -= k; popped -= k;
+  if ($('intro').hidden && !shooting && (nextStar -= 16.7 * k) <= 0) {
+    const dir = Math.random() < .5 ? 1 : -1;
+    shooting = { x: dir > 0 ? W * rand(.05, .35) : W * rand(.65, .95), y: rand(270, Math.max(290, GY * .5)), dir, life: 150 };
+    nextStar = rand(12000, 22000);
+  }
+  if (shooting) { shooting.x += shooting.dir * 2.8 * k; shooting.y += k; if ((shooting.life -= k) <= 0) shooting = null; }
+  if (!calm && isXmas() && (nextRocket -= 16.7 * k) <= 0) { rockets.push({ x: rand(W * .1, W * .9), y: GY - 40, top: rand(GY * .25, GY * .55), color: pick(LIGHTS) }); nextRocket = rand(900, 2200); }
+  for (let i = rockets.length - 1; i >= 0; i--) {
+    const r = rockets[i]; r.y -= 7 * k; spray(r.x, r.y, 1, 0, 1, .4, '#ffd166');
+    if (r.y <= r.top) { spray(r.x, r.y, 60, 0, -1, 4, r.color); spray(r.x, r.y, 15, 0, -1, 2); rockets.splice(i, 1); }
+  }
+}
 
 /* ================= sound ================= */
 let audio, musicOn = false, musicTimer, out;
@@ -654,6 +732,7 @@ function frame(t) {
   if (held) moveHeld(k);
   updateBalls(k);
   updatePeople(k);
+  updateExtras(k);
   drawScene(t);
   fx.clearRect(0, 0, W, H);
 
@@ -731,6 +810,10 @@ scene.addEventListener('pointerdown', e => {
   mouse.x = e.clientX; mouse.y = e.clientY; mouse.vx = mouse.vy = 0; mouse.down = true;
   const gift = giftAt(mouse.x, mouse.y);
   if (gift) { mouse.down = false; openGift(gift); return; }
+  if (!balls.some(b => Math.hypot(b.x - mouse.x, b.y - mouse.y) < b.r + 6)) {
+    const tap = onCracker(mouse.x, mouse.y) ? popCracker : onStar(mouse.x, mouse.y) ? wish : onChurch(mouse.x, mouse.y) ? ringChurch : null;
+    if (tap) { mouse.down = false; tap(); return; }
+  }
   if (grab(mouse.x, mouse.y)) { mouse.down = false; scene.style.cursor = 'grabbing'; }
   else aim = { x: mouse.x, y: mouse.y };
 });
