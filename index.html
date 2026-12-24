@@ -68,9 +68,16 @@
   .designs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
   .designs button { border:1px solid var(--line); background:#171b3a; color:var(--ink); border-radius:12px; padding:9px 2px; font-size:.78rem; }
   .designs button[aria-pressed="true"] { background:var(--gold); color:#1d1530; font-weight:600; }
-  .tilt { --rx:0deg; --ry:0deg; --gx:50%; --gy:20%; position:relative; max-width:360px; margin:auto; border-radius:16px; overflow:hidden; transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)); transition:transform .15s; box-shadow:0 24px 50px rgba(0,0,0,.55); }
+  .tilt { --rx:0deg; --ry:0deg; --gx:50%; --gy:20%; position:relative; max-width:360px; margin:auto; padding:0 16px 46px; border-radius:18px; overflow:hidden; background:linear-gradient(160deg,#f6ecd6,#e2cda5); transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)); transition:transform .15s; box-shadow:0 24px 50px rgba(0,0,0,.55), inset 0 0 0 1px rgba(120,85,30,.35); }
+  .tilt::before { content:""; position:absolute; left:0; right:0; bottom:0; height:44%; background:linear-gradient(to top right,transparent 49.6%,rgba(122,86,34,.22) 50%,transparent 50.6%) left/50% 100% no-repeat, linear-gradient(to top left,transparent 49.6%,rgba(122,86,34,.22) 50%,transparent 50.6%) right/50% 100% no-repeat; }
   .tilt::after { content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(circle at var(--gx) var(--gy), rgba(255,244,210,.28), transparent 45%); }
-  #preview { width:100%; display:block; }
+  .env-top { position:relative; height:100px; color:#5a3b17; }
+  .env-to { position:absolute; left:0; top:20px; width:52%; font:1.55rem/1.25 "Great Vibes",cursive; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .env-to small { display:block; font:600 .58rem/1.6 Inter,sans-serif; letter-spacing:.18em; text-transform:uppercase; color:#9a7434; }
+  .postmark { position:absolute; right:42px; top:14px; width:104px; z-index:1; transform:rotate(-8deg); opacity:.75; }
+  .stamp { position:absolute; right:-4px; top:10px; width:62px; transform:rotate(5deg); filter:drop-shadow(0 3px 4px rgba(70,45,10,.35)); }
+  #preview { position:relative; width:100%; display:block; border-radius:10px; box-shadow:0 10px 26px rgba(60,38,8,.45); }
+  .seal { position:absolute; left:50%; bottom:9px; width:60px; height:60px; margin-left:-30px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.6rem; color:#f9e7b0; background:radial-gradient(circle at 35% 30%,#d9354a,#8c0f22 70%); box-shadow:0 5px 10px rgba(60,10,10,.45), inset 0 0 0 4px rgba(255,255,255,.1), inset 0 0 0 6px rgba(70,0,10,.35); }
   [hidden] { display:none !important; }
   .wreath { position:absolute; left:-4px; top:-18px; width:58px; transform:rotate(-12deg); }
   @media (max-width:520px) { .wreath { width:40px; top:-20px; } }
@@ -143,7 +150,23 @@
     <button type="button" class="btn-close" id="closeCard" aria-label="Close"></button>
   </div>
   <div class="row g-4">
-    <div class="col-12 col-md-6 order-md-2"><div class="tilt" id="tilt"><img id="preview" alt="Preview of your Christmas card"></div></div>
+    <div class="col-12 col-md-6 order-md-2"><div class="tilt" id="tilt">
+      <div class="env-top" aria-hidden="true">
+        <div class="env-to"><small>To</small><span id="envTo">Dear friend</span></div>
+        <svg class="stamp" viewBox="0 0 62 76">
+          <rect x="2" y="2" width="58" height="72" fill="#fffdf6"/>
+          <path d="M2 2H60V74H2Z" fill="none" stroke="#e9d8b5" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 7.2"/>
+          <rect x="8" y="8" width="46" height="60" fill="#11493a"/>
+          <path d="M31 17L40 31H35L45 45H38L48 56H14L24 45H17L27 31H22Z" fill="#f0d2a8"/>
+          <text x="31" y="65" text-anchor="middle" font-size="7" font-weight="700" letter-spacing="2" fill="#fff">NOËL</text>
+        </svg>
+        <svg class="postmark" viewBox="0 0 104 64" fill="none" stroke="#6b2a1c" stroke-width="1.4">
+          <circle cx="32" cy="32" r="28"/><circle cx="32" cy="32" r="22"/>
+          <path d="M62 20q7-5 14 0t14 0t12 0M62 32q7-5 14 0t14 0t12 0M62 44q7-5 14 0t14 0t12 0"/>
+          <g fill="#6b2a1c" stroke="none" text-anchor="middle" font-weight="700"><text x="32" y="30" font-size="11">25 DEC</text><text x="32" y="43" font-size="9" id="envYear"></text></g>
+        </svg>
+      </div>
+      <img id="preview" alt="Preview of your Christmas card"><div class="seal" aria-hidden="true">❄</div></div></div>
     <div class="col-12 col-md-6">
       <div class="designs mb-3" role="group" aria-label="Card design">
         <button type="button" data-d="deco" aria-pressed="true">Gold Deco</button>
@@ -152,6 +175,7 @@
       </div>
       <label class="form-label" for="to">To</label><input class="form-control mb-2" id="to" maxlength="24" placeholder="Their name">
       <label class="form-label" for="from">From</label><input class="form-control mb-2" id="from" maxlength="24" placeholder="Your name">
+      <label class="form-label" for="city">📍 Your city (optional)</label><input class="form-control mb-2" id="city" maxlength="22" placeholder="e.g. Sangrur">
       <label class="form-label" for="msg">Message</label>
       <textarea class="form-control mb-3" id="msg" rows="3" maxlength="130">May your days be merry, your heart be warm and your new year shine as bright as the city.</textarea>
       <button type="button" class="gold-btn w-100" id="save">Download card</button>
@@ -792,6 +816,22 @@ function words(g, top, nameColor, textColor, fromColor) {
   lines.forEach((l, i) => write(g, l, top + 60 + i * 46, `600 33px ${SERIF}`, textColor));
   if (from) write(g, 'With love, ' + from, top + 75 + lines.length * 46, `56px ${SCRIPT}`, fromColor);
 }
+function place(g, y, size, color, spacing = 6) {   // pin + sender's city, or a line that suits anyone
+  const city = $('city').value.trim().toUpperCase(), text = city || 'SENT WITH LOVE';
+  g.font = `600 ${size}px ${SERIF}`; g.letterSpacing = spacing + 'px';
+  const w = Math.min(640, g.measureText(text).width), r = size * .36, gap = size * .55;
+  const left = 540 - (w + r * 2 + gap) / 2, px = left + r, py = y - size * .52;
+  g.fillStyle = color; g.beginPath();
+  if (city) {                                      // location pin with a hole
+    g.arc(px, py, r, Math.PI * .8, Math.PI * .2); g.lineTo(px, py + r * 2); g.closePath();
+    g.moveTo(px + r * .4, py); g.arc(px, py, r * .4, 0, 7);
+  } else {                                         // heart
+    g.moveTo(px, py + r * 1.3); g.bezierCurveTo(px - r * 2, py, px - r * .8, py - r * 1.5, px, py - r * .4);
+    g.bezierCurveTo(px + r * .8, py - r * 1.5, px + r * 2, py, px, py + r * 1.3);
+  }
+  g.fill('evenodd');
+  g.textAlign = 'left'; g.fillText(text, left + r * 2 + gap, y, 640); g.letterSpacing = '0px';
+}
 function snowOn(g, list) { for (const [x, y, r, a] of list) { g.globalAlpha = a; dot(g, x, y, r, '#fff'); } g.globalAlpha = 1; }
 
 const CARDS = {
@@ -821,7 +861,7 @@ const CARDS = {
     line(g, [[90, 854], [990, 854]], foil, 3);
     g.fillStyle = 'rgba(3,13,12,.82)'; g.fillRect(470, 800, 140, 48); g.fillStyle = foil; g.fillRect(522, 800, 36, 52);
     words(g, 945, foil, '#f4efe0', '#ecd091');
-    write(g, 'NEW YORK', 1268, `600 24px ${SERIF}`, foil, 12);
+    place(g, 1268, 26, foil, 8);
     snowOn(g, cardKit.snow.slice(0, 70));
   },
   globe(g) {         // crimson velvet with a glass snow globe
@@ -842,7 +882,7 @@ const CARDS = {
     g.strokeStyle = 'rgba(235,245,255,.75)'; g.lineWidth = 6; g.beginPath(); g.arc(540, 535, 300, 0, 7); g.stroke();
     g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 16; g.lineCap = 'round'; g.beginPath(); g.arc(540, 535, 268, 3.5, 4.4); g.stroke();
     g.fillStyle = foil; g.beginPath(); g.moveTo(330, 790); g.quadraticCurveTo(540, 862, 750, 790); g.lineTo(800, 920); g.quadraticCurveTo(540, 960, 280, 920); g.fill();
-    write(g, 'NEW YORK', 895, `800 40px ${SERIF}`, '#3b0812', 12);
+    place(g, 897, 34, '#3b0812', 6);
     words(g, 1045, foil, '#fdf3e4', '#ecd091');
   },
   broadway(g) {      // theatre marquee over the city
@@ -859,7 +899,7 @@ const CARDS = {
     for (let y = 404; y <= 716; y += 52) { glow(g, 130, y, 11, '#ffe39a'); glow(g, 950, y, 11, '#ffe39a'); }
     write(g, 'MERRY', 500, `800 118px ${SERIF}`, '#a30f27', 14, 700);
     write(g, 'CHRISTMAS', 615, `800 100px ${SERIF}`, '#14603c', 6, 700);
-    write(g, '★  LIVE FROM NEW YORK  ★', 692, `600 30px ${SERIF}`, '#1d1530', 4, 700);
+    place(g, 692, 30, '#1d1530', 4);
     g.fillStyle = 'rgba(8,8,30,.9)'; g.beginPath(); g.roundRect(70, 930, 940, 370, 30); g.fill();
     g.strokeStyle = 'rgba(236,208,145,.5)'; g.lineWidth = 2; g.stroke();
     words(g, 1020, '#ffd98a', '#fff', '#ffb3bf');
@@ -870,11 +910,13 @@ function drawCard() {
     snow: Array.from({ length: 220 }, () => [rand(0, 1080), rand(0, 1350), rand(1.5, 5), rand(.25, .85)]) };
   const g = cardCanvas.getContext('2d'); g.clearRect(0, 0, 1080, 1350); CARDS[design](g);
   $('preview').src = cardCanvas.toDataURL('image/png');
+  $('envTo').textContent = $('to').value.trim() || 'Dear friend';
+  $('envYear').textContent = new Date().getFullYear();
 }
 $('cardBtn').onclick = () => { up(); $('cardDlg').showModal(); drawCard();
   Promise.all(['72px "Great Vibes"', '800 90px "Playfair Display"', '600 33px "Playfair Display"'].map(f => document.fonts.load(f))).then(drawCard, () => {}); };
 $('closeCard').onclick = () => $('cardDlg').close();
-['to', 'from', 'msg'].forEach(id => $(id).addEventListener('input', drawCard));
+['to', 'from', 'city', 'msg'].forEach(id => $(id).addEventListener('input', drawCard));
 document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
   design = b.dataset.d; document.querySelectorAll('[data-d]').forEach(o => o.setAttribute('aria-pressed', o === b)); drawCard();
 });
